@@ -1,0 +1,16 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrainWagons", "TrainWagons\TrainWagons.csproj", "{8F672C78-E018-4A6B-939D-0391872771FB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8F672C78-E018-4A6B-939D-0391872771FB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8F672C78-E018-4A6B-939D-0391872771FB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8F672C78-E018-4A6B-939D-0391872771FB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8F672C78-E018-4A6B-939D-0391872771FB}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
