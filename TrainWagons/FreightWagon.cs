@@ -5,7 +5,7 @@
 public class FreightWagon : Wagon
 {
   /// <summary>
-  /// Вместимость
+  /// Вместимость.
   /// </summary>
   private double _capacity;
   /// <summary>
