@@ -1,100 +1,100 @@
-﻿namespace TrainWagons
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace TrainWagons;
+
+/// <summary>
+/// Общий класс вагона
+/// </summary>
+public partial class Wagon : ObservableObject, ICloneable
 {
+  #region Поля класса
+
+  [ObservableProperty]
+  private int _number;
+
+  [ObservableProperty]
+  private double _weight;
+
+  #endregion
+
+  #region Свойства класса
+
   /// <summary>
-  /// Общий класс вагона
+  /// Строковое представление типа объекта
   /// </summary>
-  public class Wagon
+  public virtual string TypeName => GetType().Name;
+
+  #endregion
+
+  #region Конструкторы
+
+  /// <summary>
+  /// Конструктор по умолчанию
+  /// </summary>
+  public Wagon()
   {
-    private int _number;
-    private double _weight;
-    private string _type;
-    
-    /// <summary>
-    /// Получение номера вагона
-    /// </summary>
-    /// <returns>Номер вагона</returns>
-    public int GetNumber()
-    {
-      return _number;
-    }
-    /// <summary>
-    /// Изменение номера вагона
-    /// </summary>
-    /// <param name="value">Номер вагона</param>
-    /// <exception cref="ArgumentException">Отрицательный номер вагона</exception>
-    public void SetNumber(int value)
-    {
-      if (value <= 0)
-        throw new ArgumentException("Номер вагона должен быть положительным числом.");
-      _number = value;
-    }
-    /// <summary>
-    /// Получение веса вагона
-    /// </summary>
-    /// <returns>Вес вагона</returns>
-    public double GetWeight()
-    {
-      return _weight;
-    }
-    /// <summary>
-    /// Изменение веса вагона
-    /// </summary>
-    /// <param name="value">Вес вагона</param>
-    /// <exception cref="ArgumentException">Отрицательный вес вагона</exception>
-    public void SetWeight(double value)
-    {
-      if (value <= 0)
-        throw new ArgumentException("Вес вагона должен быть положительным числом.");
-      _weight = value;
-    }
-    
-    /// <summary>
-    /// Получение типа вагона
-    /// </summary>
-    /// <returns>Тип вагона</returns>
-    public string GetType()
-    {
-      return _type;
-    }
-    /// <summary>
-    /// Изменение типа вагона
-    /// </summary>
-    /// <param name="value">Тип вагона</param>
-    /// <exception cref="ArgumentException">Пустой тип вагона</exception>
-    public void SetType(string value)
-    {
-      if (string.IsNullOrWhiteSpace(value))
-        throw new ArgumentException("Тип вагона не может быть пустым.");
-      _type = value;
-    }
-    
-    /// <summary>
-    /// Вывод информации о вагоне (номер, вес, тип)
-    /// </summary>
-    public virtual void DisplayInfo()
-    {
-      Console.WriteLine($"Вагон №{this.GetNumber()}, Вес: {this.GetWeight()} тонн, Тип: {this.GetType()}");
-    }
-    /// <summary>
-    /// Конструктор с 3-мя параметрами
-    /// </summary>
-    /// <param name="number">Номер</param>
-    /// <param name="weight">Вес</param>
-    /// <param name="type">Тип</param>
-    public Wagon(int number, double weight, string type)
-    {
-      this.SetNumber(number);
-      this.SetWeight(weight);
-      this.SetType(type);
-    }
-    /// <summary>
-    /// Конструктор без параметров
-    /// </summary>
-    public Wagon()
-    {
-      
-    }
-
-
+    _number = 0;
+    _weight = 0.0;
   }
+
+  /// <summary>
+  /// Конструктор с параметрами
+  /// </summary>
+  /// <param name="number">Номер вагона</param>
+  /// <param name="weight">Вес вагона</param>
+  public Wagon(int number, double weight)
+  {
+    if (number <= 0)
+      throw new ArgumentException("Номер вагона должен быть положительным числом.");
+    if (weight <= 0)
+      throw new ArgumentException("Вес вагона должен быть положительным числом.");
+
+    _number = number;
+    _weight = weight;
+  }
+
+  /// <summary>
+  /// Конструктор копирования
+  /// </summary>
+  /// <param name="other">Другой объект Wagon для копирования</param>
+  public Wagon(Wagon other)
+  {
+    ArgumentNullException.ThrowIfNull(other);
+    _number = other.Number;
+    _weight = other.Weight;
+  }
+
+  #endregion
+
+  #region Методы
+
+  /// <summary>
+  /// Аналог оператора присваивания
+  /// </summary>
+  /// <param name="other">Другой вагон</param>
+  public virtual void AssignFrom(Wagon other)
+  {
+    ArgumentNullException.ThrowIfNull(other);
+    Number = other.Number;
+    Weight = other.Weight;
+  }
+
+  /// <summary>
+  /// Клонирование объекта
+  /// </summary>
+  /// <returns>Клон объекта Wagon</returns>
+  public virtual object Clone()
+  {
+    return new Wagon(this);
+  }
+
+  /// <summary>
+  /// Вывод информации о вагоне
+  /// </summary>
+  public virtual void DisplayInfo()
+  {
+    Console.WriteLine($"Вагон №{Number}, Вес: {Weight} тонн, Тип: {TypeName}");
+  }
+
+  #endregion
 }

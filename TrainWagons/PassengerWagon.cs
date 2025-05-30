@@ -1,64 +1,99 @@
-﻿namespace TrainWagons;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace TrainWagons;
 
 /// <summary>
 /// Представляет пассажирский вагон, наследующий от базового класса <see cref="Wagon"/>.
 /// Содержит информацию о количестве мест и позволяет бронировать места.
 /// </summary>
-public class PassengerWagon : Wagon
+public partial class PassengerWagon : Wagon
 {
+    #region Поля класса
+
+    [ObservableProperty]
     private int _seats;
 
+    #endregion
+
+    #region Конструкторы
+
     /// <summary>
-    /// Возвращает общее количество мест в вагоне.
+    /// Конструктор по умолчанию
     /// </summary>
-    /// <returns>Количество мест в вагоне.</returns>
-    public int GetSeats()
+    public PassengerWagon() : base()
     {
-        return _seats;
+        _seats = 0;
     }
 
     /// <summary>
-    /// Устанавливает количество мест в вагоне.
+    /// Конструктор с параметрами
     /// </summary>
-    /// <param name="value">Количество мест. Должно быть положительным числом.</param>
-    /// <exception cref="ArgumentException">Выбрасывается, если значение меньше или равно нулю.</exception>
-    public void SetSeats(int value)
+    /// <param name="number">Номер вагона</param>
+    /// <param name="weight">Вес вагона</param>
+    /// <param name="seats">Количество мест</param>
+    public PassengerWagon(int number, double weight, int seats) : base(number, weight)
     {
-        if (value <= 0)
+        if (seats <= 0)
             throw new ArgumentException("Количество мест должно быть положительным числом.");
-        _seats = value;
+        _seats = seats;
     }
 
     /// <summary>
-    /// Бронирует указанное место в вагоне.
+    /// Конструктор копирования
     /// </summary>
-    /// <param name="seatNumber">Номер места для бронирования.</param>
-    /// <exception cref="ArgumentException">Выбрасывается, если номер места некорректен.</exception>
-    /// <remarks>При успешном бронировании выводит сообщение в консоль.</remarks>
+    /// <param name="other">Другой объект PassengerWagon для копирования</param>
+    public PassengerWagon(PassengerWagon other) : base(other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        _seats = other.Seats;
+    }
+
+    #endregion
+
+    #region Методы
+
+    /// <summary>
+    /// Аналог оператора присваивания
+    /// </summary>
+    /// <param name="other">Другой пассажирский вагон</param>
+    public override void AssignFrom(Wagon other)
+    {
+        base.AssignFrom(other);
+        if (other is PassengerWagon passengerWagon)
+        {
+            Seats = passengerWagon.Seats;
+        }
+    }
+
+    /// <summary>
+    /// Клонирование объекта
+    /// </summary>
+    /// <returns>Клон объекта PassengerWagon</returns>
+    public override object Clone()
+    {
+        return new PassengerWagon(this);
+    }
+
+    /// <summary>
+    /// Бронирует указанное место в вагоне
+    /// </summary>
+    /// <param name="seatNumber">Номер места для бронирования</param>
+    /// <exception cref="ArgumentException">Выбрасывается, если номер места некорректен</exception>
     public void BookSeat(int seatNumber)
     {
-        if (seatNumber <= 0 || seatNumber > this.GetSeats())
+        if (seatNumber <= 0 || seatNumber > Seats)
             throw new ArgumentException("Некорректный номер места.");
-        Console.WriteLine($"Место {seatNumber} забронировано в вагоне №{this.GetNumber()}.");
+        Console.WriteLine($"Место {seatNumber} забронировано в вагоне №{Number}.");
     }
 
     /// <summary>
-    /// Инициализирует новый экземпляр <see cref="PassengerWagon"/> с указанными параметрами.
+    /// Вывод информации о вагоне
     /// </summary>
-    /// <param name="number">Номер вагона.</param>
-    /// <param name="weight">Вес вагона.</param>
-    /// <param name="type">Тип вагона.</param>
-    /// <param name="seats">Количество мест в вагоне.</param>
-    public PassengerWagon(int number, double weight, string type, int seats)
-        : base(number, weight, type)
+    public override void DisplayInfo()
     {
-        this.SetSeats(seats);
+        base.DisplayInfo();
+        Console.WriteLine($"Количество мест: {Seats}");
     }
 
-    /// <summary>
-    /// Инициализирует новый экземпляр <see cref="PassengerWagon"/> с параметрами по умолчанию.
-    /// </summary>
-    public PassengerWagon()
-    {
-    }
+    #endregion
 }

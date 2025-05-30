@@ -1,48 +1,101 @@
-﻿namespace TrainWagons;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace TrainWagons;
+
 /// <summary>
 /// Грузовой вагон для жидкости
 /// </summary>
-public class TankFreightWagon : FreightWagon
+public partial class TankFreightWagon : FreightWagon
 {
+  #region Поля класса
+
+  [ObservableProperty]
   private string _liquidType;
-/// <summary>
-/// Получение типа жидкости
-/// </summary>
-/// <returns>Тип жидкости</returns>
-  public string GetLiquidType()
-  {
-    return _liquidType;
-  }
+
+  #endregion
+
+  #region Конструкторы
+
   /// <summary>
-  /// Изменение типа жидкости
+  /// Конструктор по умолчанию
   /// </summary>
-  /// <param name="value">Тип жидкости</param>
-  /// <returns></returns>
-  /// <exception cref="ArgumentException">Пустая строка</exception>
-  public void SetLiquidType(string value)
+  public TankFreightWagon() : base()
   {
-    if (string.IsNullOrWhiteSpace(value))
-      throw new ArgumentException("Тип жидкости не может быть пустым.");
-    _liquidType = value;
+    _liquidType = string.Empty;
   }
+
+  /// <summary>
+  /// Конструктор с параметрами
+  /// </summary>
+  /// <param name="number">Номер вагона</param>
+  /// <param name="weight">Вес вагона</param>
+  /// <param name="capacity">Грузоподъемность</param>
+  /// <param name="liquidType">Тип жидкости</param>
+  public TankFreightWagon(int number, double weight, double capacity, string liquidType)
+      : base(number, weight, capacity)
+  {
+    if (string.IsNullOrWhiteSpace(liquidType))
+      throw new ArgumentException("Тип жидкости не может быть пустым.");
+
+    _liquidType = liquidType;
+  }
+
+  /// <summary>
+  /// Конструктор копирования
+  /// </summary>
+  /// <param name="other">Другой объект TankFreightWagon для копирования</param>
+  public TankFreightWagon(TankFreightWagon other) : base(other)
+  {
+    ArgumentNullException.ThrowIfNull(other);
+    _liquidType = other.LiquidType;
+  }
+
+  #endregion
+
+  #region Методы
+
+  /// <summary>
+  /// Аналог оператора присваивания
+  /// </summary>
+  /// <param name="other">Другой вагон-цистерна</param>
+  public override void AssignFrom(Wagon other)
+  {
+    base.AssignFrom(other);
+    if (other is TankFreightWagon tankWagon)
+    {
+      LiquidType = tankWagon.LiquidType;
+    }
+  }
+
+  /// <summary>
+  /// Клонирование объекта
+  /// </summary>
+  /// <returns>Клон объекта TankFreightWagon</returns>
+  public override object Clone()
+  {
+    return new TankFreightWagon(this);
+  }
+
   /// <summary>
   /// Заполнение цистерны вагона
-  /// <param name="volume">Объем заполнения</param>
   /// </summary>
-  /// <returns></returns>
+  /// <param name="volume">Объем заполнения</param>
+  /// <exception cref="ArgumentException">Выбрасывается при некорректном объеме</exception>
   public void FillTank(double volume)
   {
     if (volume <= 0)
       throw new ArgumentException("Объем должен быть положительным числом.");
-    Console.WriteLine($"Цистерна вагона №{this.GetNumber()} заполнена на {volume} литров {this.GetLiquidType()}.");
+    Console.WriteLine($"Цистерна вагона №{Number} заполнена на {volume} литров {LiquidType}.");
   }
+
   /// <summary>
-  /// Вывод информации о вагоне (тип жидкости)
+  /// Вывод информации о вагоне
   /// </summary>
-  /// <returns></returns>
   public override void DisplayInfo()
   {
     base.DisplayInfo();
-    Console.WriteLine($"Тип жидкости: {this.GetLiquidType()}");
+    Console.WriteLine($"Тип жидкости: {LiquidType}");
   }
+
+  #endregion
 }

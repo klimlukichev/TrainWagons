@@ -1,8 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "L0FUXLp0olI=",
+  "dgSpecHash": "KcPV8BVrydo=",
   "success": true,
-  "projectFilePath": "C:\\Users\\kliml\\RiderProjects\\ClassLibraryKpo\\TrainWagons\\TrainWagons.csproj",
-  "expectedPackageFiles": [],
+  "projectFilePath": "C:\\Users\\kliml\\RiderProjects\\kpo3\\TrainWagons\\TrainWagons.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\kliml\\.nuget\\packages\\communitytoolkit.mvvm\\8.2.1\\communitytoolkit.mvvm.8.2.1.nupkg.sha512"
+  ],
   "logs": []
 }
