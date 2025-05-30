@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TrainWagons")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4e44e44e0a4af45e4c9479940854d84ddf1c1da6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+feb52911bef1fd2caf1c94eeecdc1cec12623a71")]
 [assembly: System.Reflection.AssemblyProductAttribute("TrainWagons")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TrainWagons")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
