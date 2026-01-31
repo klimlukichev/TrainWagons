@@ -3,12 +3,15 @@
 namespace TrainWagons;
 
 /// <summary>
-/// Экономный пассажирский вагон
+/// Эконом пассажирский вагон
 /// </summary>
 public partial class EconomyPassengerWagon : PassengerWagon
 {
     #region Поля класса
 
+    /// <summary>
+    /// Стоимость билета
+    /// </summary>
     [ObservableProperty]
     private double _ticketPrice;
 

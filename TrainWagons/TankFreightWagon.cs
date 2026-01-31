@@ -9,6 +9,9 @@ public partial class TankFreightWagon : FreightWagon
 {
   #region Поля класса
 
+  /// <summary>
+  /// Тип жидкости
+  /// </summary>
   [ObservableProperty]
   private string _liquidType;
 

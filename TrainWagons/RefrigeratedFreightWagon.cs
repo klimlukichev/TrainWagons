@@ -9,6 +9,9 @@ public partial class RefrigeratedFreightWagon : FreightWagon
 {
   #region Поля класса
 
+  /// <summary>
+  /// Температура
+  /// </summary>
   [ObservableProperty]
   private double _temperature;
 
@@ -56,7 +59,7 @@ public partial class RefrigeratedFreightWagon : FreightWagon
   /// <summary>
   /// Аналог оператора присваивания
   /// </summary>
-  /// <param name="other">Другой рефрижераторный вагон</param>
+  /// <param name="other">Другой вагон с холодильником</param>
   public override void AssignFrom(Wagon other)
   {
     base.AssignFrom(other);
@@ -76,7 +79,7 @@ public partial class RefrigeratedFreightWagon : FreightWagon
   }
 
   /// <summary>
-  /// Вывод информации о рефрижераторном вагоне
+  /// Вывод информации о вагоне с холодильником
   /// </summary>
   public override void DisplayInfo()
   {

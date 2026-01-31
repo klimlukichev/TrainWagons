@@ -9,9 +9,15 @@ public partial class Wagon : ObservableObject, ICloneable
 {
   #region Поля класса
 
+  /// <summary>
+  /// Номер
+  /// </summary>
   [ObservableProperty]
   private int _number;
 
+  /// <summary>
+  /// Вес
+  /// </summary>
   [ObservableProperty]
   private double _weight;
 

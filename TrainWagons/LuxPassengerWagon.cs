@@ -9,6 +9,9 @@ public partial class LuxPassengerWagon : PassengerWagon
 {
   #region Поля класса
 
+  /// <summary>
+  /// Иммет ли отдельные отсеки
+  /// </summary>
   [ObservableProperty]
   private bool _hasPrivateCompartments;
 
