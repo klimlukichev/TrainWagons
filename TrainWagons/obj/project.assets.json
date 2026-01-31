@@ -64,11 +64,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\kliml\\RiderProjects\\kpo3\\TrainWagons\\TrainWagons.csproj",
+      "projectUniqueName": "C:\\Users\\kliml\\Desktop\\kpo5\\TrainWagons\\TrainWagons.csproj",
       "projectName": "TrainWagons",
-      "projectPath": "C:\\Users\\kliml\\RiderProjects\\kpo3\\TrainWagons\\TrainWagons.csproj",
+      "projectPath": "C:\\Users\\kliml\\Desktop\\kpo5\\TrainWagons\\TrainWagons.csproj",
       "packagesPath": "C:\\Users\\kliml\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\kliml\\RiderProjects\\kpo3\\TrainWagons\\obj\\",
+      "outputPath": "C:\\Users\\kliml\\Desktop\\kpo5\\TrainWagons\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\kliml\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -125,5 +125,13 @@
         "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.203/PortableRuntimeIdentifierGraph.json"
       }
     }
-  }
+  },
+  "logs": [
+    {
+      "code": "NU1900",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json."
+    }
+  ]
 }

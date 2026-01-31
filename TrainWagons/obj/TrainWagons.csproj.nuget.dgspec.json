@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\kliml\\RiderProjects\\kpo3\\TrainWagons\\TrainWagons.csproj": {}
+    "C:\\Users\\kliml\\Desktop\\kpo5\\TrainWagons\\TrainWagons.csproj": {}
   },
   "projects": {
-    "C:\\Users\\kliml\\RiderProjects\\kpo3\\TrainWagons\\TrainWagons.csproj": {
+    "C:\\Users\\kliml\\Desktop\\kpo5\\TrainWagons\\TrainWagons.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\kliml\\RiderProjects\\kpo3\\TrainWagons\\TrainWagons.csproj",
+        "projectUniqueName": "C:\\Users\\kliml\\Desktop\\kpo5\\TrainWagons\\TrainWagons.csproj",
         "projectName": "TrainWagons",
-        "projectPath": "C:\\Users\\kliml\\RiderProjects\\kpo3\\TrainWagons\\TrainWagons.csproj",
+        "projectPath": "C:\\Users\\kliml\\Desktop\\kpo5\\TrainWagons\\TrainWagons.csproj",
         "packagesPath": "C:\\Users\\kliml\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\kliml\\RiderProjects\\kpo3\\TrainWagons\\obj\\",
+        "outputPath": "C:\\Users\\kliml\\Desktop\\kpo5\\TrainWagons\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\kliml\\AppData\\Roaming\\NuGet\\NuGet.Config"

@@ -1,0 +1,84 @@
+<Window
+  x:Class="UI.Views.EditWagonModals.EditEconomyPassengerWagonWindow"
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:editWagon="clr-namespace:UI.ViewModels.EditWagon"
+  Title="{Binding Title}"
+  Width="675"
+  Height="540"
+  MinWidth="675"
+  MinHeight="540"
+  x:DataType="editWagon:EditEconomyPassengerWagonViewModel"
+  Icon="/Assets/avalonia-logo.ico"
+  WindowStartupLocation="CenterOwner">
+
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Top" Spacing="8">
+      <StackPanel>
+        <TextBlock Margin="0,0,0,1" Text="Номер" />
+        <NumericUpDown
+          Increment="1"
+          IsEnabled="{Binding !IsReadOnly}"
+          IsReadOnly="{Binding IsReadOnly}"
+          Maximum="10000"
+          Minimum="0"
+          Text="{Binding Editable.Number, Mode=TwoWay}"
+          Watermark="Номер" />
+      </StackPanel>
+
+      <StackPanel>
+        <TextBlock Margin="0,0,0,1" Text="Вес" />
+        <NumericUpDown
+          Increment="100"
+          IsEnabled="{Binding !IsReadOnly}"
+          IsReadOnly="{Binding IsReadOnly}"
+          Maximum="10000"
+          Minimum="0"
+          Watermark="Вес"
+          Value="{Binding Editable.Weight, Mode=TwoWay}" />
+      </StackPanel>
+
+      <StackPanel>
+        <TextBlock Margin="0,0,0,1" Text="Количество мест" />
+        <NumericUpDown
+          Increment="1"
+          IsEnabled="{Binding !IsReadOnly}"
+          IsReadOnly="{Binding IsReadOnly}"
+          Maximum="100"
+          Minimum="0"
+          Watermark="Количество мест"
+          Value="{Binding Editable.Seats, Mode=TwoWay}" />
+      </StackPanel>
+
+      <StackPanel>
+        <TextBlock Margin="0,0,0,1" Text="Цена билета" />
+        <NumericUpDown
+          Increment="100"
+          IsEnabled="{Binding !IsReadOnly}"
+          IsReadOnly="{Binding IsReadOnly}"
+          Maximum="10000"
+          Minimum="0"
+          Watermark="Цена билета"
+          Value="{Binding Editable.TicketPrice, Mode=TwoWay}" />
+      </StackPanel>
+    </StackPanel>
+
+    <StackPanel
+      HorizontalAlignment="Center"
+      VerticalAlignment="Bottom"
+      DockPanel.Dock="Bottom"
+      Orientation="Horizontal"
+      Spacing="8">
+      <Button
+        Width="100"
+        HorizontalContentAlignment="Center"
+        Command="{Binding ConfirmCommand}"
+        Content="Ок" />
+      <Button
+        Name="CancelButton"
+        Width="100"
+        HorizontalContentAlignment="Center"
+        Content="Отмена" />
+    </StackPanel>
+  </DockPanel>
+</Window>

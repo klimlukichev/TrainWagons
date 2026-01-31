@@ -1,0 +1,141 @@
+<Window
+  x:Class="UI.Views.MainWindow"
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="clr-namespace:UI.ViewModels"
+  Title="Железнодорожные Вагоны"
+  Width="1300"
+  Height="650"
+  MinWidth="1200"
+  MinHeight="450"
+  x:DataType="vm:MainWindowViewModel"
+  Icon="/Assets/avalonia-logo.ico">
+
+  <DockPanel Margin="10">
+    <!--  Панель кнопок  -->
+    <Grid Margin="0,0,0,8" ColumnDefinitions="*,Auto" DockPanel.Dock="Top">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <ComboBox Width="360" PlaceholderText="Выберите фабрику" SelectedIndex="{Binding SelectedFactoryIndex}">
+          <ComboBoxItem Content="Абстрактная фабрика (Эконом + Холодильник)" />
+          <ComboBoxItem Content="Абстрактная фабрика (Люкс + Цистерна)" />
+          <ComboBoxItem Content="Фабрика прототипов (Эконом + Холодильник)" />
+          <ComboBoxItem Content="Фабрика прототипов (Люкс + Цистерна)" />
+        </ComboBox>
+
+        <Button Command="{Binding AddPassengerWagonCommand}" Content="Пассажирский" />
+        <Button Command="{Binding AddFreightWagonCommand}" Content="Грузовой" />
+        <Button
+          Command="{Binding EditCommand}"
+          Content="Изменить"
+          IsEnabled="{Binding CanEditOrDelete}" />
+        <Button
+          Command="{Binding DeleteCommand}"
+          Content="Удалить"
+          IsEnabled="{Binding CanEditOrDelete}" />
+      </StackPanel>
+
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+        <TextBlock
+          VerticalAlignment="Center"
+          Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+          Text="Генерация выполняется…"
+          IsVisible="{Binding IsGenerationInProgress}" />
+        <Button
+          MinWidth="210"
+          Command="{Binding GenerateTestWagonsCommand}"
+          Content="Сгенерировать 1 000 000 записей" />
+      </StackPanel>
+    </Grid>
+
+    <!--  Фильтры  -->
+    <Expander Margin="0,0,0,8" DockPanel.Dock="Top" IsExpanded="True" ExpandDirection="Down" Header="{Binding FilterSummary}" HorizontalAlignment="Stretch">
+      <StackPanel Orientation="Vertical" Spacing="6" HorizontalAlignment="Stretch">
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <TextBox
+            Width="260"
+            Watermark="Тип содержит"
+            Text="{Binding TypeFilter, UpdateSourceTrigger=PropertyChanged}" />
+          <NumericUpDown
+            Width="150"
+            Minimum="{Binding MinWeightBound}"
+            Maximum="{Binding MaxWeightBound}"
+            Increment="100"
+            FormatString="0"
+            Watermark="Вес от"
+            Value="{Binding MinWeightFilter, Mode=TwoWay}" />
+          <NumericUpDown
+            Width="150"
+            Minimum="{Binding MinWeightBound}"
+            Maximum="{Binding MaxWeightBound}"
+            Increment="100"
+            FormatString="0"
+            Watermark="Вес до"
+            Value="{Binding MaxWeightFilter, Mode=TwoWay}" />
+          <Button
+            MinWidth="120"
+            Height="30"
+            Content="Применить"
+            Command="{Binding ApplyFilterCommand}" />
+          <Button
+            MinWidth="110"
+            Height="30"
+            Content="Сбросить"
+            Command="{Binding ResetFilterCommand}" />
+          <TextBlock
+            Margin="8,0,0,0"
+            VerticalAlignment="Center"
+            HorizontalAlignment="Right"
+            Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+            Text="Фильтрация…"
+            IsVisible="{Binding IsFilterInProgress}" />
+            </StackPanel>      </StackPanel>
+    </Expander>
+
+    <!--  Таблица  -->
+    <DataGrid
+      AutoGenerateColumns="False"
+      CanUserResizeColumns="True"
+      CanUserSortColumns="True"
+      GridLinesVisibility="Horizontal"
+      HeadersVisibility="Column"
+      IsReadOnly="True"
+      ItemsSource="{Binding FilteredWagons}"
+      RowHeight="30"
+      SelectedItem="{Binding SelectedWagon, Mode=TwoWay}">
+      <DataGrid.Columns>
+        <DataGridTextColumn
+          Width="*"
+          MinWidth="140"
+          Binding="{Binding TypeName}"
+          Header="Класс" />
+        <DataGridTextColumn
+          Width="Auto"
+          MinWidth="120"
+          Binding="{Binding Number}"
+          Header="Номер" />
+        <DataGridTextColumn
+          Width="Auto"
+          MinWidth="120"
+          Binding="{Binding Weight}"
+          Header="Вес" />
+      </DataGrid.Columns>
+      <DataGrid.ContextMenu>
+        <ContextMenu>
+          <MenuItem Header="Добавить">
+            <MenuItem Command="{Binding AddPassengerWagonCommand}" Header="Пассажирский" />
+            <MenuItem Command="{Binding AddFreightWagonCommand}" Header="Грузовой" />
+          </MenuItem>
+          <MenuItem
+            Command="{Binding EditCommand}"
+            Header="Изменить"
+            IsEnabled="{Binding CanEditOrDelete}" />
+          <MenuItem
+            Command="{Binding DeleteCommand}"
+            Header="Удалить"
+            IsEnabled="{Binding CanEditOrDelete}" />
+          <MenuItem Command="{Binding GenerateTestWagonsCommand}" Header="Сгенерировать тестовые записи" />
+        </ContextMenu>
+      </DataGrid.ContextMenu>
+    </DataGrid>
+  </DockPanel>
+</Window>

@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrainWagons", "TrainWagons\TrainWagons.csproj", "{8F672C78-E018-4A6B-939D-0391872771FB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UI", "UI\UI.csproj", "{64134DF3-7545-4061-94DD-26DB2349F454}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProgressWindow", "ProgressWindow\ProgressWindow.csproj", "{84F9D5E3-EB30-4C64-92D1-FC0ABD4CA701}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8F672C78-E018-4A6B-939D-0391872771FB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8F672C78-E018-4A6B-939D-0391872771FB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8F672C78-E018-4A6B-939D-0391872771FB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8F672C78-E018-4A6B-939D-0391872771FB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{64134DF3-7545-4061-94DD-26DB2349F454}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{64134DF3-7545-4061-94DD-26DB2349F454}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{64134DF3-7545-4061-94DD-26DB2349F454}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{64134DF3-7545-4061-94DD-26DB2349F454}.Release|Any CPU.Build.0 = Release|Any CPU
+		{84F9D5E3-EB30-4C64-92D1-FC0ABD4CA701}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{84F9D5E3-EB30-4C64-92D1-FC0ABD4CA701}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{84F9D5E3-EB30-4C64-92D1-FC0ABD4CA701}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{84F9D5E3-EB30-4C64-92D1-FC0ABD4CA701}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
