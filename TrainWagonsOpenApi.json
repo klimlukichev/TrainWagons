@@ -1,0 +1,716 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Железнодорожные вагоны — API",
+    "description": "REST API для управления вагонами",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://127.0.0.1:5001/v1",
+      "description": "Сервер разработки"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Wagons",
+      "description": "Операции с вагонами"
+    }
+  ],
+  "paths": {
+    "/wagon/list": {
+      "get": {
+        "tags": [
+          "Wagons"
+        ],
+        "summary": "Получить список всех вагонов",
+        "operationId": "GetWagonList",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/WagonListResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/wagon/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/WagonIdParam"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Wagons"
+        ],
+        "summary": "Получить вагон по ID",
+        "operationId": "GetWagon",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/WagonResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Wagons"
+        ],
+        "summary": "Обновить вагон",
+        "operationId": "UpdateWagon",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/WagonUpdateBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/SuccessResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Wagons"
+        ],
+        "summary": "Удалить вагон",
+        "operationId": "DeleteWagon",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/SuccessResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/wagon": {
+      "post": {
+        "tags": [
+          "Wagons"
+        ],
+        "summary": "Создать новый вагон",
+        "operationId": "CreateWagon",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/WagonCreateBody"
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/CreatedResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "WagonIdParam": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/WagonId"
+        },
+        "description": "Идентификатор вагона"
+      }
+    },
+    "schemas": {
+      "WagonId": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "description": "Уникальный идентификатор вагона"
+      },
+      "Status": {
+        "type": "object",
+        "required": [
+          "code",
+          "description"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Код ответа HTTP"
+          },
+          "description": {
+            "type": "string",
+            "description": "Описание статуса ответа"
+          }
+        }
+      },
+      "ErrorItem": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Список сообщений об ошибках"
+          }
+        }
+      },
+      "WagonBase": {
+        "title": "WagonBase",
+        "type": "object",
+        "required": [
+          "typeName",
+          "number",
+          "weight"
+        ],
+        "properties": {
+          "typeName": {
+            "type": "string",
+            "enum": [
+              "EconomyPassengerWagon",
+              "LuxPassengerWagon",
+              "RefrigeratedFreightWagon",
+              "TankFreightWagon"
+            ],
+            "description": "Тип вагона"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 10000000,
+            "description": "Номер вагона"
+          },
+          "weight": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0.1,
+            "maximum": 100000,
+            "description": "Вес вагона"
+          }
+        },
+        "discriminator": {
+          "propertyName": "typeName",
+          "mapping": {
+            "EconomyPassengerWagon": "#/components/schemas/EconomyPassengerWagon",
+            "LuxPassengerWagon": "#/components/schemas/LuxPassengerWagon",
+            "RefrigeratedFreightWagon": "#/components/schemas/RefrigeratedFreightWagon",
+            "TankFreightWagon": "#/components/schemas/TankFreightWagon"
+          }
+        }
+      },
+      "PassengerBase": {
+        "type": "object",
+        "required": [
+          "seats"
+        ],
+        "properties": {
+          "seats": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Количество мест"
+          }
+        }
+      },
+      "FreightBase": {
+        "type": "object",
+        "required": [
+          "capacity"
+        ],
+        "properties": {
+          "capacity": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0.1,
+            "description": "Грузоподъемность"
+          }
+        }
+      },
+      "EconomyPassengerWagon": {
+        "title": "EconomyPassengerWagon",
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WagonBase"
+          },
+          {
+            "$ref": "#/components/schemas/PassengerBase"
+          },
+          {
+            "type": "object",
+            "required": [
+              "ticketPrice"
+            ],
+            "properties": {
+              "ticketPrice": {
+                "type": "number",
+                "format": "double",
+                "minimum": 0,
+                "description": "Цена билета"
+              }
+            }
+          }
+        ]
+      },
+      "LuxPassengerWagon": {
+        "title": "LuxPassengerWagon",
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WagonBase"
+          },
+          {
+            "$ref": "#/components/schemas/PassengerBase"
+          },
+          {
+            "type": "object",
+            "required": [
+              "hasPrivateCompartments"
+            ],
+            "properties": {
+              "hasPrivateCompartments": {
+                "type": "boolean",
+                "description": "Наличие отдельных купе"
+              }
+            }
+          }
+        ]
+      },
+      "RefrigeratedFreightWagon": {
+        "title": "RefrigeratedFreightWagon",
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WagonBase"
+          },
+          {
+            "$ref": "#/components/schemas/FreightBase"
+          },
+          {
+            "type": "object",
+            "required": [
+              "temperature"
+            ],
+            "properties": {
+              "temperature": {
+                "type": "number",
+                "format": "double",
+                "minimum": -50,
+                "maximum": 50,
+                "description": "Температура"
+              }
+            }
+          }
+        ]
+      },
+      "TankFreightWagon": {
+        "title": "TankFreightWagon",
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WagonBase"
+          },
+          {
+            "$ref": "#/components/schemas/FreightBase"
+          },
+          {
+            "type": "object",
+            "required": [
+              "liquidType"
+            ],
+            "properties": {
+              "liquidType": {
+                "type": "string",
+                "description": "Тип жидкости"
+              }
+            }
+          }
+        ]
+      },
+      "WagonUpdateBase": {
+        "title": "WagonUpdateBase",
+        "type": "object",
+        "required": [
+          "id",
+          "typeName",
+          "number",
+          "weight"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/WagonId"
+          },
+          "typeName": {
+            "type": "string",
+            "enum": [
+              "EconomyPassengerWagon",
+              "LuxPassengerWagon",
+              "RefrigeratedFreightWagon",
+              "TankFreightWagon"
+            ],
+            "description": "Тип вагона"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 10000000,
+            "description": "Номер вагона"
+          },
+          "weight": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0.1,
+            "maximum": 100000,
+            "description": "Вес вагона"
+          }
+        },
+        "discriminator": {
+          "propertyName": "typeName",
+          "mapping": {
+            "EconomyPassengerWagon": "#/components/schemas/EconomyPassengerWagonUpdate",
+            "LuxPassengerWagon": "#/components/schemas/LuxPassengerWagonUpdate",
+            "RefrigeratedFreightWagon": "#/components/schemas/RefrigeratedFreightWagonUpdate",
+            "TankFreightWagon": "#/components/schemas/TankFreightWagonUpdate"
+          }
+        }
+      },
+      "EconomyPassengerWagonUpdate": {
+        "title": "EconomyPassengerWagonUpdate",
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WagonUpdateBase"
+          },
+          {
+            "$ref": "#/components/schemas/PassengerBase"
+          },
+          {
+            "type": "object",
+            "required": [
+              "ticketPrice"
+            ],
+            "properties": {
+              "ticketPrice": {
+                "type": "number",
+                "format": "double",
+                "minimum": 0,
+                "description": "Цена билета"
+              }
+            }
+          }
+        ]
+      },
+      "LuxPassengerWagonUpdate": {
+        "title": "LuxPassengerWagonUpdate",
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WagonUpdateBase"
+          },
+          {
+            "$ref": "#/components/schemas/PassengerBase"
+          },
+          {
+            "type": "object",
+            "required": [
+              "hasPrivateCompartments"
+            ],
+            "properties": {
+              "hasPrivateCompartments": {
+                "type": "boolean",
+                "description": "Наличие отдельных купе"
+              }
+            }
+          }
+        ]
+      },
+      "RefrigeratedFreightWagonUpdate": {
+        "title": "RefrigeratedFreightWagonUpdate",
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WagonUpdateBase"
+          },
+          {
+            "$ref": "#/components/schemas/FreightBase"
+          },
+          {
+            "type": "object",
+            "required": [
+              "temperature"
+            ],
+            "properties": {
+              "temperature": {
+                "type": "number",
+                "format": "double",
+                "minimum": -50,
+                "maximum": 50,
+                "description": "Температура"
+              }
+            }
+          }
+        ]
+      },
+      "TankFreightWagonUpdate": {
+        "title": "TankFreightWagonUpdate",
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WagonUpdateBase"
+          },
+          {
+            "$ref": "#/components/schemas/FreightBase"
+          },
+          {
+            "type": "object",
+            "required": [
+              "liquidType"
+            ],
+            "properties": {
+              "liquidType": {
+                "type": "string",
+                "description": "Тип жидкости"
+              }
+            }
+          }
+        ]
+      },
+      "WagonCreate": {
+        "description": "Объект для создания вагона",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/EconomyPassengerWagon"
+          },
+          {
+            "$ref": "#/components/schemas/LuxPassengerWagon"
+          },
+          {
+            "$ref": "#/components/schemas/RefrigeratedFreightWagon"
+          },
+          {
+            "$ref": "#/components/schemas/TankFreightWagon"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "typeName",
+          "mapping": {
+            "EconomyPassengerWagon": "#/components/schemas/EconomyPassengerWagon",
+            "LuxPassengerWagon": "#/components/schemas/LuxPassengerWagon",
+            "RefrigeratedFreightWagon": "#/components/schemas/RefrigeratedFreightWagon",
+            "TankFreightWagon": "#/components/schemas/TankFreightWagon"
+          }
+        }
+      },
+      "WagonUpdate": {
+        "description": "Объект для обновления вагона",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/EconomyPassengerWagonUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/LuxPassengerWagonUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/RefrigeratedFreightWagonUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/TankFreightWagonUpdate"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "typeName",
+          "mapping": {
+            "EconomyPassengerWagon": "#/components/schemas/EconomyPassengerWagonUpdate",
+            "LuxPassengerWagon": "#/components/schemas/LuxPassengerWagonUpdate",
+            "RefrigeratedFreightWagon": "#/components/schemas/RefrigeratedFreightWagonUpdate",
+            "TankFreightWagon": "#/components/schemas/TankFreightWagonUpdate"
+          }
+        }
+      },
+      "Wagon": {
+        "$ref": "#/components/schemas/WagonUpdate",
+        "description": "Полный объект вагона"
+      },
+      "StatusOnly": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          }
+        }
+      }
+    },
+    "requestBodies": {
+      "WagonCreateBody": {
+        "description": "Тело запроса для создания нового вагона",
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/WagonCreate"
+            }
+          }
+        }
+      },
+      "WagonUpdateBody": {
+        "description": "Тело запроса для обновления существующего вагона",
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/WagonUpdate"
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "WagonListResponse": {
+        "description": "Успешный ответ, возвращающий список всех вагонов.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "status",
+                "wagons"
+              ],
+              "properties": {
+                "status": {
+                  "$ref": "#/components/schemas/Status"
+                },
+                "wagons": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Wagon"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "WagonResponse": {
+        "description": "Успешный ответ, возвращающий один запрошенный вагон.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "status",
+                "wagon"
+              ],
+              "properties": {
+                "status": {
+                  "$ref": "#/components/schemas/Status"
+                },
+                "wagon": {
+                  "$ref": "#/components/schemas/Wagon"
+                }
+              }
+            }
+          }
+        }
+      },
+      "CreatedResponse": {
+        "description": "Успешный ответ после создания, возвращающий ID нового вагона.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "status",
+                "id"
+              ],
+              "properties": {
+                "status": {
+                  "$ref": "#/components/schemas/Status"
+                },
+                "id": {
+                  "$ref": "#/components/schemas/WagonId"
+                }
+              }
+            }
+          }
+        }
+      },
+      "SuccessResponse": {
+        "description": "Общий успешный ответ для операций, не возвращающих данных (например, обновление или удаление).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/StatusOnly"
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "description": "Ответ с ошибкой, указывающий на невалидные данные в запросе.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorItem"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Ответ с ошибкой, указывающий, что запрошенный ресурс (вагон) не найден.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/StatusOnly"
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "Ответ, указывающий на внутреннюю ошибку сервера.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/StatusOnly"
+            }
+          }
+        }
+      }
+    }
+  }
+}
