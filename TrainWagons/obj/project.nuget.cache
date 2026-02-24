@@ -1,20 +1,13 @@
 {
   "version": 2,
-  "dgSpecHash": "udTOwF7bvcY=",
+  "dgSpecHash": "81H7q1lYA20=",
   "success": true,
-  "projectFilePath": "C:\\Users\\kliml\\Desktop\\kpo5\\TrainWagons\\TrainWagons.csproj",
+  "projectFilePath": "C:\\Users\\Klim\\RiderProjects\\kpo-lab6\\TrainWagons\\TrainWagons.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\kliml\\.nuget\\packages\\communitytoolkit.mvvm\\8.2.1\\communitytoolkit.mvvm.8.2.1.nupkg.sha512"
+    "C:\\Users\\Klim\\.nuget\\packages\\communitytoolkit.mvvm\\8.2.1\\communitytoolkit.mvvm.8.2.1.nupkg.sha512",
+    "C:\\Users\\Klim\\.nuget\\packages\\microsoft.netcore.app.ref\\9.0.13\\microsoft.netcore.app.ref.9.0.13.nupkg.sha512",
+    "C:\\Users\\Klim\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\9.0.13\\microsoft.windowsdesktop.app.ref.9.0.13.nupkg.sha512",
+    "C:\\Users\\Klim\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\9.0.13\\microsoft.aspnetcore.app.ref.9.0.13.nupkg.sha512"
   ],
-  "logs": [
-    {
-      "code": "NU1900",
-      "level": "Warning",
-      "message": "Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.",
-      "projectPath": "C:\\Users\\kliml\\Desktop\\kpo5\\TrainWagons\\TrainWagons.csproj",
-      "warningLevel": 1,
-      "filePath": "C:\\Users\\kliml\\Desktop\\kpo5\\TrainWagons\\TrainWagons.csproj",
-      "targetGraphs": []
-    }
-  ]
+  "logs": []
 }

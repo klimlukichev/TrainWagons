@@ -59,19 +59,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\kliml\\.nuget\\packages\\": {}
+    "C:\\Users\\Klim\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\kliml\\Desktop\\kpo5\\TrainWagons\\TrainWagons.csproj",
+      "projectUniqueName": "C:\\Users\\Klim\\RiderProjects\\kpo-lab6\\TrainWagons\\TrainWagons.csproj",
       "projectName": "TrainWagons",
-      "projectPath": "C:\\Users\\kliml\\Desktop\\kpo5\\TrainWagons\\TrainWagons.csproj",
-      "packagesPath": "C:\\Users\\kliml\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\kliml\\Desktop\\kpo5\\TrainWagons\\obj\\",
+      "projectPath": "C:\\Users\\Klim\\RiderProjects\\kpo-lab6\\TrainWagons\\TrainWagons.csproj",
+      "packagesPath": "C:\\Users\\Klim\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Klim\\RiderProjects\\kpo-lab6\\TrainWagons\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\kliml\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\Klim\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net9.0"
@@ -95,7 +95,7 @@
         "auditLevel": "low",
         "auditMode": "direct"
       },
-      "SdkAnalysisLevel": "9.0.200"
+      "SdkAnalysisLevel": "10.0.100"
     },
     "frameworks": {
       "net9.0": {
@@ -117,21 +117,27 @@
         ],
         "assetTargetFallback": true,
         "warn": true,
+        "downloadDependencies": [
+          {
+            "name": "Microsoft.AspNetCore.App.Ref",
+            "version": "[9.0.13, 9.0.13]"
+          },
+          {
+            "name": "Microsoft.NETCore.App.Ref",
+            "version": "[9.0.13, 9.0.13]"
+          },
+          {
+            "name": "Microsoft.WindowsDesktop.App.Ref",
+            "version": "[9.0.13, 9.0.13]"
+          }
+        ],
         "frameworkReferences": {
           "Microsoft.NETCore.App": {
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.203/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Users\\Klim\\.dotnet\\sdk\\10.0.103/PortableRuntimeIdentifierGraph.json"
       }
     }
-  },
-  "logs": [
-    {
-      "code": "NU1900",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json."
-    }
-  ]
+  }
 }

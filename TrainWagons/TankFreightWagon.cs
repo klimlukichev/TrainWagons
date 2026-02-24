@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.ComponentModel.DataAnnotations;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace TrainWagons;
 
@@ -13,6 +14,8 @@ public partial class TankFreightWagon : FreightWagon
   /// Тип жидкости
   /// </summary>
   [ObservableProperty]
+  [Required]
+  [StringLength(100)]
   private string _liquidType;
 
   #endregion

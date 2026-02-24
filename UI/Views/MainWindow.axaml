@@ -11,41 +11,24 @@
   x:DataType="vm:MainWindowViewModel"
   Icon="/Assets/avalonia-logo.ico">
 
-  <DockPanel Margin="10">
-    <!--  Панель кнопок  -->
-    <Grid Margin="0,0,0,8" ColumnDefinitions="*,Auto" DockPanel.Dock="Top">
-      <StackPanel Orientation="Horizontal" Spacing="6">
-        <ComboBox Width="360" PlaceholderText="Выберите фабрику" SelectedIndex="{Binding SelectedFactoryIndex}">
-          <ComboBoxItem Content="Абстрактная фабрика (Эконом + Холодильник)" />
-          <ComboBoxItem Content="Абстрактная фабрика (Люкс + Цистерна)" />
-          <ComboBoxItem Content="Фабрика прототипов (Эконом + Холодильник)" />
-          <ComboBoxItem Content="Фабрика прототипов (Люкс + Цистерна)" />
-        </ComboBox>
-
-        <Button Command="{Binding AddPassengerWagonCommand}" Content="Пассажирский" />
-        <Button Command="{Binding AddFreightWagonCommand}" Content="Грузовой" />
-        <Button
-          Command="{Binding EditCommand}"
-          Content="Изменить"
-          IsEnabled="{Binding CanEditOrDelete}" />
-        <Button
-          Command="{Binding DeleteCommand}"
-          Content="Удалить"
-          IsEnabled="{Binding CanEditOrDelete}" />
-      </StackPanel>
-
-      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
-        <TextBlock
-          VerticalAlignment="Center"
-          Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-          Text="Генерация выполняется…"
-          IsVisible="{Binding IsGenerationInProgress}" />
-        <Button
-          MinWidth="210"
-          Command="{Binding GenerateTestWagonsCommand}"
-          Content="Сгенерировать 1 000 000 записей" />
-      </StackPanel>
-    </Grid>
+  <DockPanel Margin="12">
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+      <Button Content="Добавить Пассажирский"
+              Command="{Binding AddPassengerWagonCommand}"
+              IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"/>
+      <Button Content="Добавить Грузовой"
+              Command="{Binding AddFreightWagonCommand}"
+              IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"/>
+      <Button Content="Изменить"
+              Command="{Binding EditCommand}"
+              IsEnabled="{Binding CanEditOrDelete}"/>
+      <Button Content="Удалить"
+              Command="{Binding DeleteCommand}"
+              IsEnabled="{Binding CanEditOrDelete}"/>
+      <Button Content="Перечитать"
+              Command="{Binding RefreshCommand}"
+              IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"/>
+    </StackPanel>
 
     <!--  Фильтры  -->
     <Expander Margin="0,0,0,8" DockPanel.Dock="Top" IsExpanded="True" ExpandDirection="Down" Header="{Binding FilterSummary}" HorizontalAlignment="Stretch">
@@ -81,61 +64,66 @@
             Height="30"
             Content="Сбросить"
             Command="{Binding ResetFilterCommand}" />
-          <TextBlock
-            Margin="8,0,0,0"
-            VerticalAlignment="Center"
-            HorizontalAlignment="Right"
-            Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-            Text="Фильтрация…"
-            IsVisible="{Binding IsFilterInProgress}" />
-            </StackPanel>      </StackPanel>
+        </StackPanel>
+      </StackPanel>
     </Expander>
 
-    <!--  Таблица  -->
-    <DataGrid
-      AutoGenerateColumns="False"
-      CanUserResizeColumns="True"
-      CanUserSortColumns="True"
-      GridLinesVisibility="Horizontal"
-      HeadersVisibility="Column"
-      IsReadOnly="True"
-      ItemsSource="{Binding FilteredWagons}"
-      RowHeight="30"
-      SelectedItem="{Binding SelectedWagon, Mode=TwoWay}">
-      <DataGrid.Columns>
-        <DataGridTextColumn
-          Width="*"
-          MinWidth="140"
-          Binding="{Binding TypeName}"
-          Header="Класс" />
-        <DataGridTextColumn
-          Width="Auto"
-          MinWidth="120"
-          Binding="{Binding Number}"
-          Header="Номер" />
-        <DataGridTextColumn
-          Width="Auto"
-          MinWidth="120"
-          Binding="{Binding Weight}"
-          Header="Вес" />
-      </DataGrid.Columns>
-      <DataGrid.ContextMenu>
-        <ContextMenu>
-          <MenuItem Header="Добавить">
-            <MenuItem Command="{Binding AddPassengerWagonCommand}" Header="Пассажирский" />
-            <MenuItem Command="{Binding AddFreightWagonCommand}" Header="Грузовой" />
-          </MenuItem>
-          <MenuItem
-            Command="{Binding EditCommand}"
-            Header="Изменить"
-            IsEnabled="{Binding CanEditOrDelete}" />
-          <MenuItem
-            Command="{Binding DeleteCommand}"
-            Header="Удалить"
-            IsEnabled="{Binding CanEditOrDelete}" />
-          <MenuItem Command="{Binding GenerateTestWagonsCommand}" Header="Сгенерировать тестовые записи" />
-        </ContextMenu>
-      </DataGrid.ContextMenu>
-    </DataGrid>
+    <Grid RowDefinitions="*,Auto">
+      <!--  Таблица  -->
+      <DataGrid
+        Grid.Row="0"
+        AutoGenerateColumns="False"
+        CanUserResizeColumns="True"
+        CanUserSortColumns="True"
+        GridLinesVisibility="Horizontal"
+        HeadersVisibility="Column"
+        IsReadOnly="True"
+        ItemsSource="{Binding FilteredWagons}"
+        RowHeight="30"
+        SelectedItem="{Binding SelectedWagon, Mode=TwoWay}">
+        <DataGrid.Columns>
+          <DataGridTextColumn
+            Width="80"
+            Binding="{Binding Id}"
+            Header="ID" />
+          <DataGridTextColumn
+            Width="*"
+            MinWidth="140"
+            Binding="{Binding TypeName}"
+            Header="Класс" />
+          <DataGridTextColumn
+            Width="Auto"
+            MinWidth="120"
+            Binding="{Binding Number}"
+            Header="Номер" />
+          <DataGridTextColumn
+            Width="Auto"
+            MinWidth="120"
+            Binding="{Binding Weight}"
+            Header="Вес" />
+        </DataGrid.Columns>
+        <DataGrid.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="Добавить">
+              <MenuItem Command="{Binding AddPassengerWagonCommand}" Header="Пассажирский" />
+              <MenuItem Command="{Binding AddFreightWagonCommand}" Header="Грузовой" />
+            </MenuItem>
+            <MenuItem
+              Command="{Binding EditCommand}"
+              Header="Изменить"
+              IsEnabled="{Binding CanEditOrDelete}" />
+            <MenuItem
+              Command="{Binding DeleteCommand}"
+              Header="Удалить"
+              IsEnabled="{Binding CanEditOrDelete}" />
+            <MenuItem Command="{Binding RefreshCommand}" Header="Перечитать" />
+          </ContextMenu>
+        </DataGrid.ContextMenu>
+      </DataGrid>
+
+      <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12" Margin="0,8,0,0">
+        <TextBlock Text="{Binding Status}" />
+      </StackPanel>
+    </Grid>
   </DockPanel>
 </Window>

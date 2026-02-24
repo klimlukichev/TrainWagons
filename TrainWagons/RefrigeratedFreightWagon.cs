@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.ComponentModel.DataAnnotations;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace TrainWagons;
 
@@ -13,6 +14,7 @@ public partial class RefrigeratedFreightWagon : FreightWagon
   /// Температура
   /// </summary>
   [ObservableProperty]
+  [Range(-50, 50)]
   private double _temperature;
 
   #endregion

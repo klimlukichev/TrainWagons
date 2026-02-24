@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.ComponentModel.DataAnnotations;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace TrainWagons;
 
@@ -13,6 +14,7 @@ public partial class FreightWagon : Wagon
   /// Грузоподъемность
   /// </summary>
   [ObservableProperty]
+  [Range(0.1, 100000)]
   private double _capacity;
 
   #endregion

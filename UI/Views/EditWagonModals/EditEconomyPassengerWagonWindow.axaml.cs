@@ -3,6 +3,7 @@ using System.Reactive.Disposables;
 using Avalonia.Controls;
 using Avalonia.ReactiveUI;
 using ReactiveUI;
+using TrainWagons;
 using UI.ViewModels.EditWagon;
 
 namespace UI.Views.EditWagonModals;
@@ -19,8 +20,29 @@ public partial class EditEconomyPassengerWagonWindow : ReactiveWindow<EditEconom
   {
     InitializeComponent();
 
-    this.WhenActivated(disposables => disposables(ViewModel!.ConfirmCommand.Subscribe(Close)));
+    this.WhenActivated(disposables =>
+    {
+      if (ViewModel == null) return;
 
-    this.FindControl<Button>("CancelButton")!.Click += (_, _) => Close(null);
+      ViewModel.ConfirmCommand
+        .Subscribe(OnConfirm)
+        .DisposeWith(disposables);
+
+      ViewModel.CancelCommand
+        .Subscribe(_ => Close(null))
+        .DisposeWith(disposables);
+    });
+  }
+
+  /// <summary>
+  /// Обрабатывает событие подтверждения из ViewModel.
+  /// </summary>
+  /// <param name="wagon">Вагон, если подтверждение успешно.</param>
+  private void OnConfirm(EconomyPassengerWagon? wagon)
+  {
+    if (wagon != null)
+    {
+      Close(wagon);
+    }
   }
 }
