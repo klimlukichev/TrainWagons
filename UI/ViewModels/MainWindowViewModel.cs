@@ -1,19 +1,18 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
-using ProgressWindow;
 using ReactiveUI;
 using TrainWagons;
 using TrainWagons.Factory;
-using TrainWagons.Factory.Abstract;
-using TrainWagons.Factory.Method;
 using UI.Models;
+using UI.Services;
+using UI.Services.Api;
 using UI.ViewModels.EditWagon;
 
 namespace UI.ViewModels;
@@ -26,14 +25,14 @@ public class MainWindowViewModel : ViewModelBase
   #region Поля
 
   /// <summary>
-  /// Массив создателей фабрик для различных типов вагонов.
+  /// Клиент для взаимодействия с API сервера.
   /// </summary>
-  private readonly IFactoryMethod[] _factoryCreators;
+  private readonly TrainWagonsApiClient _apiClient;
 
   /// <summary>
   /// Полный список вагонов без фильтрации.
   /// </summary>
-  private readonly List<Wagon> _allWagons = [];
+  private List<Wagon> _allWagons = [];
 
   /// <summary>
   /// Отфильтрованное представление списка для отображения.
@@ -46,29 +45,14 @@ public class MainWindowViewModel : ViewModelBase
   private CancellationTokenSource? _filterCts;
 
   /// <summary>
-  /// Текущая фабрика для создания вагонов.
-  /// </summary>
-  private IFactory? _currentFactory;
-
-  /// <summary>
-  /// Индекс выбранной фабрики в массиве _factoryCreators.
-  /// </summary>
-  private int _selectedFactoryIndex;
-
-  /// <summary>
   /// Выбранный вагон в списке.
   /// </summary>
   private Wagon? _selectedWagon;
 
   /// <summary>
-  /// Флаг, показывающий, что сейчас идёт генерация.
+  /// Флаг, показывающий, что сейчас идёт занятость (загрузка/сохранение).
   /// </summary>
-  private bool _isGenerationInProgress;
-
-  /// <summary>
-  /// Флаг, показывающий, что сейчас пересчитывается фильтр.
-  /// </summary>
-  private bool _isFilterInProgress;
+  private bool _isBusy;
 
   /// <summary>
   /// Текстовый фильтр по типу вагона.
@@ -88,17 +72,12 @@ public class MainWindowViewModel : ViewModelBase
   /// <summary>
   /// Краткое описание текущего фильтра.
   /// </summary>
-  private string _filterSummary = "Фильтр: нет";
+  private string _filterSummary = "Фильтр: не установлен";
 
   /// <summary>
-  /// Размер пачки обновления прогресса при генерации.
+  /// Статус.
   /// </summary>
-  private readonly int _generationChunkSize = 2000;
-
-  /// <summary>
-  /// Максимальное число строк, которые добавляем в таблицу за один прогон фильтра.
-  /// </summary>
-  private const int MaxDisplayedWagons = 20_000;
+  private string _status = "Загрузка...";
 
   #endregion
 
@@ -127,46 +106,22 @@ public class MainWindowViewModel : ViewModelBase
   }
 
   /// <summary>
-  /// Индекс выбранной фабрики в списке фабрик.
+  /// Флаг занятости.
   /// </summary>
-  public int SelectedFactoryIndex
+  public bool IsBusy
   {
-    get => _selectedFactoryIndex;
-    set => this.RaiseAndSetIfChanged(ref _selectedFactoryIndex, value);
-  }
-
-  /// <summary>
-  /// Флаг выполнения генерации.
-  /// </summary>
-  public bool IsGenerationInProgress
-  {
-    get => _isGenerationInProgress;
+    get => _isBusy;
     private set
     {
-      this.RaiseAndSetIfChanged(ref _isGenerationInProgress, value);
+      this.RaiseAndSetIfChanged(ref _isBusy, value);
       this.RaisePropertyChanged(nameof(CanEditOrDelete));
-      this.RaisePropertyChanged(nameof(IsFactorySelected));
     }
-  }
-
-  /// <summary>
-  /// Флаг выполнения фильтрации.
-  /// </summary>
-  public bool IsFilterInProgress
-  {
-    get => _isFilterInProgress;
-    private set => this.RaiseAndSetIfChanged(ref _isFilterInProgress, value);
   }
 
   /// <summary>
   /// Флаг, указывающий, можно ли редактировать или удалять выбранный вагон.
   /// </summary>
-  public bool CanEditOrDelete => SelectedWagon != null && !IsGenerationInProgress;
-
-  /// <summary>
-  /// Флаг, указывающий, выбрана ли фабрика.
-  /// </summary>
-  public bool IsFactorySelected => _currentFactory != null && !IsGenerationInProgress;
+  public bool CanEditOrDelete => SelectedWagon != null && !IsBusy;
 
   /// <summary>
   /// Текстовый фильтр по типу.
@@ -215,22 +170,31 @@ public class MainWindowViewModel : ViewModelBase
   }
 
   /// <summary>
+  /// Статус операции.
+  /// </summary>
+  public string Status
+  {
+    get => _status;
+    private set => this.RaiseAndSetIfChanged(ref _status, value);
+  }
+
+  /// <summary>
   /// Взаимодействие для отображения диалога редактирования вагона.
   /// </summary>
   public Interaction<ViewModelBase, Wagon?> ShowEditWagonDialog { get; }
 
   /// <summary>
-  /// Взаимодействие для запуска окна прогресса.
+  /// Взаимодействие с модальным окном ошибки.
   /// </summary>
-  public Interaction<Func<IProgressWindow, CancellationToken, Task>, Unit> RunWithProgressInteraction { get; }
+  public Interaction<ErrorWindowViewModel, Unit> ShowErrorDialog { get; }
 
   /// <summary>
-  /// Команда для добавления пассажирского вагона.
+  /// Команда для добавления пассажирского вагона (Эконом).
   /// </summary>
   public ReactiveCommand<Unit, Unit> AddPassengerWagonCommand { get; }
 
   /// <summary>
-  /// Команда для добавления грузового вагона.
+  /// Команда для добавления грузового вагона (Холодильник).
   /// </summary>
   public ReactiveCommand<Unit, Unit> AddFreightWagonCommand { get; }
 
@@ -245,9 +209,9 @@ public class MainWindowViewModel : ViewModelBase
   public ReactiveCommand<Unit, Unit> DeleteCommand { get; }
 
   /// <summary>
-  /// Команда для генерации тестового списка вагонов.
+  /// Команда обновления списка.
   /// </summary>
-  public ReactiveCommand<Unit, Unit> GenerateTestWagonsCommand { get; }
+  public ReactiveCommand<Unit, Unit> RefreshCommand { get; }
 
   /// <summary>
   /// Команда для применения фильтра.
@@ -269,31 +233,24 @@ public class MainWindowViewModel : ViewModelBase
   public MainWindowViewModel()
   {
     ShowEditWagonDialog = new Interaction<ViewModelBase, Wagon?>();
-    RunWithProgressInteraction = new Interaction<Func<IProgressWindow, CancellationToken, Task>, Unit>();
+    ShowErrorDialog = new Interaction<ErrorWindowViewModel, Unit>();
 
-    _factoryCreators = [
-        new EconomyRefrigeratedFactoryMethod(),
-        new LuxTankFactoryMethod(),
-        new PrototypeFactoryMethod(GetEconomyRegrigeratedPrototypesAsync),
-        new PrototypeFactoryMethod(GetLuxTankPrototypesAsync),
-    ];
+    var schemaPath = Path.Combine(AppContext.BaseDirectory, "TrainWagonsOpenApi.json");
+    _apiClient = new TrainWagonsApiClient("http://127.0.0.1:5000", schemaPath);
 
-    var canUseFactory = this.WhenAnyValue(x => x.IsFactorySelected, x => x.IsGenerationInProgress,
-      (selected, busy) => selected && !busy);
+    var canExecute = this.WhenAnyValue(x => x.IsBusy, busy => !busy);
     var canModify = this.WhenAnyValue(x => x.CanEditOrDelete);
 
-    AddPassengerWagonCommand = ReactiveCommand.CreateFromTask(AddPassengerWagonAsync, canUseFactory);
-    AddFreightWagonCommand = ReactiveCommand.CreateFromTask(AddFreightWagonAsync, canUseFactory);
+    AddPassengerWagonCommand = ReactiveCommand.CreateFromTask(() => AddWagonAsync(new EconomyPassengerWagon()), canExecute);
+    AddFreightWagonCommand = ReactiveCommand.CreateFromTask(() => AddWagonAsync(new RefrigeratedFreightWagon()), canExecute);
+
     EditCommand = ReactiveCommand.CreateFromTask(EditWagonAsync, canModify);
     DeleteCommand = ReactiveCommand.CreateFromTask(DeleteWagonAsync, canModify);
-    GenerateTestWagonsCommand = ReactiveCommand.CreateFromTask(GenerateTestWagonsAsync, canUseFactory);
-    ApplyFilterCommand = ReactiveCommand.CreateFromTask(ApplyFilterAsync, this.WhenAnyValue(x => x.IsGenerationInProgress, busy => !busy));
-    ResetFilterCommand = ReactiveCommand.CreateFromTask(ResetFilterAsync, this.WhenAnyValue(x => x.IsGenerationInProgress, busy => !busy));
+    RefreshCommand = ReactiveCommand.CreateFromTask(RefreshAsync, canExecute);
+    ApplyFilterCommand = ReactiveCommand.CreateFromTask(ApplyFilterAsync, canExecute);
+    ResetFilterCommand = ReactiveCommand.CreateFromTask(ResetFilterAsync, canExecute);
 
-    this.WhenAnyValue(x => x.SelectedFactoryIndex)
-        .Select(index => Observable.FromAsync(() => UpdateFactoryAsync(index)))
-        .Concat()
-        .Subscribe();
+    _ = RefreshAsync();
   }
 
   #endregion
@@ -301,20 +258,37 @@ public class MainWindowViewModel : ViewModelBase
   #region Методы
 
   /// <summary>
-  /// Обновляет текущую фабрику в зависимости от выбранного индекса.
+  /// Обновление списка вагонов.
   /// </summary>
-  /// <param name="index">Индекс выбранной фабрики.</param>
-  private async Task UpdateFactoryAsync(int index)
+  private async Task RefreshAsync()
   {
-    if (index < 0 || index >= _factoryCreators.Length)
+    IsBusy = true;
+    Status = "Загрузка списка...";
+    LogClientAction("Запрос списка вагонов: GET /wagon/list");
+    try
     {
-      _currentFactory = null;
+      var response = await _apiClient.GetWagonsAsync(CancellationToken.None);
+      if (!response.IsSuccess || response.Data is null)
+      {
+        Status = response.Error ?? "Не удалось загрузить данные";
+        var errorMsg = response.Error ?? "Произошла неизвестная ошибка при загрузке данных.";
+        await ShowErrorDialog.Handle(new ErrorWindowViewModel(errorMsg));
+        return;
+      }
+
+      var previousSelected = SelectedWagon;
+      _allWagons = response.Data.ToList();
+      await ApplyFilterAsync();
+      if (previousSelected != null)
+      {
+        SelectedWagon = _allWagons.FirstOrDefault(e => e.Id == previousSelected.Id);
+      }
+      Status = $"Загружено {_allWagons.Count:N0} записей";
     }
-    else
+    finally
     {
-      _currentFactory = await _factoryCreators[index].CreateFactoryAsync();
+      IsBusy = false;
     }
-    this.RaisePropertyChanged(nameof(IsFactorySelected));
   }
 
   /// <summary>
@@ -326,9 +300,7 @@ public class MainWindowViewModel : ViewModelBase
     var cts = new CancellationTokenSource();
     _filterCts = cts;
 
-    IsFilterInProgress = true;
     var previousSelection = SelectedWagon;
-
     var typeFilter = TypeFilter;
     var hasMin = MinWeightFilter.HasValue;
     var hasMax = MaxWeightFilter.HasValue;
@@ -338,7 +310,7 @@ public class MainWindowViewModel : ViewModelBase
 
     try
     {
-      var (totalCount, toDisplay) = await Task.Run(() =>
+      var filtered = await Task.Run(() =>
       {
         var token = cts.Token;
         token.ThrowIfCancellationRequested();
@@ -360,27 +332,14 @@ public class MainWindowViewModel : ViewModelBase
           query = query.Where(wagon => wagon.Weight <= max + tolerance);
         }
 
-        var toDisplay = new List<Wagon>(Math.Min(MaxDisplayedWagons, _allWagons.Count));
-        var count = 0;
-
-        foreach (var wagon in query)
-        {
-          token.ThrowIfCancellationRequested();
-          count++;
-          if (toDisplay.Count < MaxDisplayedWagons)
-          {
-            toDisplay.Add(wagon);
-          }
-        }
-
-        return (count, (IReadOnlyList<Wagon>)toDisplay);
+        return query.ToList();
       }, cts.Token);
 
       await Dispatcher.UIThread.InvokeAsync(() =>
       {
-        FilteredWagons = toDisplay;
+        FilteredWagons = filtered;
 
-        if (previousSelection != null && toDisplay.Contains(previousSelection))
+        if (previousSelection != null && FilteredWagons.Contains(previousSelection))
         {
           SelectedWagon = previousSelection;
         }
@@ -389,27 +348,17 @@ public class MainWindowViewModel : ViewModelBase
           SelectedWagon = FilteredWagons.FirstOrDefault();
         }
 
-        FilterSummary = BuildFilterSummary(totalCount, FilteredWagons.Count);
+        FilterSummary = BuildFilterSummary(_allWagons.Count, FilteredWagons.Count);
       });
     }
     catch (OperationCanceledException)
     {
-    }
-    finally
-    {
-      if (_filterCts == cts)
-      {
-        _filterCts.Dispose();
-        _filterCts = null;
-      }
-      IsFilterInProgress = false;
     }
   }
 
   /// <summary>
   /// Строит строку с описанием фильтра.
   /// </summary>
-  /// <returns>Строка статуса фильтра.</returns>
   private string BuildFilterSummary(int totalCount, int displayedCount)
   {
     var parts = new List<string>();
@@ -451,91 +400,23 @@ public class MainWindowViewModel : ViewModelBase
   }
 
   /// <summary>
-  /// Получает прототипы пассажирского и грузового вагонов.
+  /// Добавляет новый вагон.
   /// </summary>
-  /// <param name="createPassengerViewModel">Функция для создания ViewModel пассажирского вагона.</param>
-  /// <param name="createDefaultPassenger">Функция для создания пассажирского вагона по умолчанию.</param>
-  /// <param name="createFreightViewModel">Функция для создания ViewModel грузового вагона.</param>
-  /// <param name="createDefaultFreight">Функция для создания грузового вагона по умолчанию.</param>
-  /// <returns>Кортеж с прототипами пассажирского и грузового вагонов.</returns>
-  private async Task<(PassengerWagon, FreightWagon)> GetPrototypesAsync(
-    Func<ViewModelBase> createPassengerViewModel,
-    Func<PassengerWagon> createDefaultPassenger,
-    Func<ViewModelBase> createFreightViewModel,
-    Func<FreightWagon> createDefaultFreight)
+  private async Task AddWagonAsync(Wagon template)
   {
-    var passengerVM = createPassengerViewModel();
-    var passengerPrototype = await ShowEditWagonDialog.Handle(passengerVM) as PassengerWagon ?? createDefaultPassenger();
+    var vm = CreateEditorViewModel(template, EditMode.Create);
+    if (vm == null) return;
 
-    var freightVM = createFreightViewModel();
-    var freightPrototype = await ShowEditWagonDialog.Handle(freightVM) as FreightWagon ?? createDefaultFreight();
+    vm.CommitAction = CreateWagonAction;
 
-    return (passengerPrototype, freightPrototype);
-  }
-
-  /// <summary>
-  /// Получает прототипы эконом и вагона с холодильником.
-  /// </summary>
-  /// <returns>Кортеж с прототипами эконом и вагона с холодильником.</returns>
-  private Task<(PassengerWagon, FreightWagon)> GetEconomyRegrigeratedPrototypesAsync() =>
-    GetPrototypesAsync(
-        () => new EditEconomyPassengerWagonViewModel(),
-        () => new EconomyPassengerWagon(),
-        () => new EditRefrigeratedFreightWagonViewModel(),
-        () => new RefrigeratedFreightWagon());
-
-  /// <summary>
-  /// Получает прототипы люкс и цистерны вагонов.
-  /// </summary>
-  /// <returns>Кортеж с прототипами люкс и цистерны вагонов.</returns>
-  private Task<(PassengerWagon, FreightWagon)> GetLuxTankPrototypesAsync() =>
-      GetPrototypesAsync(
-          () => new EditLuxPassengerWagonViewModel(),
-          () => new LuxPassengerWagon(),
-          () => new EditTankFreightWagonViewModel(),
-          () => new TankFreightWagon());
-
-  /// <summary>
-  /// Добавляет новый пассажирский вагон.
-  /// </summary>
-  private async Task AddPassengerWagonAsync()
-  {
-    if (_currentFactory == null) return;
-    var wagon = _currentFactory.CreatePassengerWagon();
-    ViewModelBase vm = wagon switch
-    {
-      EconomyPassengerWagon => new EditEconomyPassengerWagonViewModel((EconomyPassengerWagon)wagon, EditMode.Create),
-      LuxPassengerWagon => new EditLuxPassengerWagonViewModel((LuxPassengerWagon)wagon, EditMode.Create),
-      _ => throw new NotSupportedException()
-    };
-    var result = await ShowEditWagonDialog.Handle(vm);
+    var result = await ShowEditWagonDialog.Handle((ViewModelBase)vm);
     if (result != null)
     {
-      _allWagons.Add(result);
-      SelectedWagon = result;
-      await ApplyFilterAsync();
-    }
-  }
-
-  /// <summary>
-  /// Добавляет новый грузовой вагон.
-  /// </summary>
-  private async Task AddFreightWagonAsync()
-  {
-    if (_currentFactory == null) return;
-    var wagon = _currentFactory.CreateFreightWagon();
-    ViewModelBase vm = wagon switch
-    {
-      RefrigeratedFreightWagon => new EditRefrigeratedFreightWagonViewModel((RefrigeratedFreightWagon)wagon, EditMode.Create),
-      TankFreightWagon => new EditTankFreightWagonViewModel((TankFreightWagon)wagon, EditMode.Create),
-      _ => throw new NotSupportedException()
-    };
-    var result = await ShowEditWagonDialog.Handle(vm);
-    if (result != null)
-    {
-      _allWagons.Add(result);
-      SelectedWagon = result;
-      await ApplyFilterAsync();
+      await RefreshAsync();
+      var created = _allWagons.FirstOrDefault(e => e.Id == result.Id);
+      created ??= _allWagons.OrderByDescending(e => e.Id).FirstOrDefault();
+      SelectedWagon = created ?? _allWagons.FirstOrDefault();
+      Status = result.Id > 0 ? $"Добавлен вагон ID {result.Id}" : "Вагон создан";
     }
   }
 
@@ -544,21 +425,19 @@ public class MainWindowViewModel : ViewModelBase
   /// </summary>
   private async Task EditWagonAsync()
   {
-    ViewModelBase? vm = SelectedWagon switch
-    {
-      EconomyPassengerWagon economy => new EditEconomyPassengerWagonViewModel(economy, EditMode.Edit),
-      LuxPassengerWagon lux => new EditLuxPassengerWagonViewModel(lux, EditMode.Edit),
-      RefrigeratedFreightWagon refrigerated => new EditRefrigeratedFreightWagonViewModel(refrigerated, EditMode.Edit),
-      TankFreightWagon tank => new EditTankFreightWagonViewModel(tank, EditMode.Edit),
-      _ => null
-    };
+    if (SelectedWagon == null) return;
+    
+    var vm = CreateEditorViewModel(SelectedWagon, EditMode.Edit);
     if (vm == null) return;
 
-    var result = await ShowEditWagonDialog.Handle(vm);
+    vm.CommitAction = UpdateWagonAction;
+
+    var result = await ShowEditWagonDialog.Handle((ViewModelBase)vm);
     if (result != null)
     {
-      SelectedWagon!.AssignFrom(result);
-      await ApplyFilterAsync();
+      await RefreshAsync();
+      SelectedWagon = _allWagons.FirstOrDefault(e => e.Id == result.Id) ?? _allWagons.FirstOrDefault();
+      Status = $"Обновлен вагон ID {result.Id}";
     }
   }
 
@@ -567,168 +446,98 @@ public class MainWindowViewModel : ViewModelBase
   /// </summary>
   private async Task DeleteWagonAsync()
   {
-    ViewModelBase? deleteViewModel = SelectedWagon switch
-    {
-      EconomyPassengerWagon economy => new EditEconomyPassengerWagonViewModel(economy, EditMode.Delete),
-      LuxPassengerWagon lux => new EditLuxPassengerWagonViewModel(lux, EditMode.Delete),
-      RefrigeratedFreightWagon refrigerated => new EditRefrigeratedFreightWagonViewModel(refrigerated, EditMode.Delete),
-      TankFreightWagon tank => new EditTankFreightWagonViewModel(tank, EditMode.Delete),
-      _ => null
-    };
+    if (SelectedWagon == null) return;
 
-    if (deleteViewModel is null)
-    {
-      return;
-    }
+    var vm = CreateEditorViewModel(SelectedWagon, EditMode.Delete);
+    if (vm is null) return;
 
-    var result = await ShowEditWagonDialog.Handle(deleteViewModel);
+    vm.CommitAction = DeleteWagonAction;
+
+    var result = await ShowEditWagonDialog.Handle((ViewModelBase)vm);
     if (result != null)
     {
-      _allWagons.Remove(SelectedWagon!);
-      await ApplyFilterAsync();
+      await RefreshAsync();
+      SelectedWagon = _allWagons.FirstOrDefault();
+      Status = "Вагон удалён";
     }
   }
 
-  /// <summary>
-  /// Запускает асинхронную генерацию вагонов.
-  /// </summary>
-  private async Task GenerateTestWagonsAsync()
+  private static IEditWagonViewModel? CreateEditorViewModel(Wagon wagon, EditMode mode)
   {
-    if (_currentFactory is null)
+    return wagon switch
     {
-      return;
-    }
-
-    IsGenerationInProgress = true;
-    try
-    {
-      await RunWithProgressInteraction.Handle(RunGenerationAsync);
-      await ApplyFilterAsync();
-    }
-    catch (OperationCanceledException)
-    {
-    }
-    finally
-    {
-      IsGenerationInProgress = false;
-    }
-  }
-
-  /// <summary>
-  /// Генерирует 1 000 000 записей с пейсингом и обновлением прогресса.
-  /// </summary>
-  /// <param name="progress">Окно прогресса.</param>
-  /// <param name="token">Токен отмены.</param>
-  private async Task RunGenerationAsync(IProgressWindow progress, CancellationToken token)
-  {
-    const int total = 1_000_000;
-    var minDuration = TimeSpan.FromSeconds(30);
-    var maxDuration = TimeSpan.FromSeconds(60);
-    var stopwatch = Stopwatch.StartNew();
-    var random = new Random();
-
-    var factories = new IFactory[]
-    {
-        new EconomyRefrigeratedFactory(),
-        new LuxTankFactory()
+      EconomyPassengerWagon economy => new EditEconomyPassengerWagonViewModel(economy, mode),
+      LuxPassengerWagon lux => new EditLuxPassengerWagonViewModel(lux, mode),
+      RefrigeratedFreightWagon refrigerated => new EditRefrigeratedFreightWagonViewModel(refrigerated, mode),
+      TankFreightWagon tank => new EditTankFreightWagonViewModel(tank, mode),
+      _ => null
     };
+  }
 
-    progress.Initialize("Генерация вагонов", "Создание тестовых записей", "Стартуем…", total);
-    var generated = new List<Wagon>(total);
-
+  private async Task<string?> CreateWagonAction(Wagon wagon)
+  {
+    IsBusy = true;
+    LogClientAction($"Отправка создания: POST /wagon; Тип={wagon.TypeName}; Номер={wagon.Number}");
     try
     {
-      for (var index = 0; index < total; index++)
+      var apiResult = await _apiClient.CreateAsync(wagon, CancellationToken.None);
+      if (!apiResult.IsSuccess || apiResult.Data is null)
       {
-        token.ThrowIfCancellationRequested();
-        generated.Add(CreateRandomWagon(random, factories));
-
-        var current = index + 1;
-        if (current % _generationChunkSize == 0)
-        {
-          var subtitle = $"Создано {current:N0} из {total:N0}";
-          progress.NextStep(_generationChunkSize, subtitle);
-
-          var expectedElapsed = TimeSpan.FromTicks((long)(minDuration.Ticks * (double)current / total));
-          var remainingBudget = maxDuration - stopwatch.Elapsed;
-          var delay = expectedElapsed - stopwatch.Elapsed;
-
-          if (delay > TimeSpan.Zero && remainingBudget > TimeSpan.Zero)
-          {
-            var pause = delay < remainingBudget ? delay : remainingBudget;
-            if (pause > TimeSpan.Zero)
-            {
-              await Task.Delay(pause, token);
-            }
-          }
-        }
+        return apiResult.Error ?? "Не удалось создать вагон";
       }
-
-      stopwatch.Stop();
-
-      _allWagons.AddRange(generated);
-      await progress.CloseAsync();
-    }
-    catch (OperationCanceledException)
-    {
-      await progress.CloseAsync(parAutoCloseWindow: true, parSubtitle: "Отменено");
-      throw;
+      return null;
     }
     finally
     {
-      stopwatch.Stop();
+      IsBusy = false;
     }
   }
 
-  /// <summary>
-  /// Генерирует случайный вагон, используя случайную фабрику из списка.
-  /// </summary>
-  /// <param name="random">Генератор случайных чисел.</param>
-  /// <param name="factories">Список доступных фабрик.</param>
-  /// <returns>Случайно заполненный вагон.</returns>
-  private Wagon CreateRandomWagon(Random random, IFactory[] factories)
+  private async Task<string?> UpdateWagonAction(Wagon wagon)
   {
-    // Выбираем случайную фабрику
-    var factory = factories[random.Next(factories.Length)];
-
-    Wagon wagon = random.Next(0, 2) == 0
-      ? factory.CreatePassengerWagon()
-      : factory.CreateFreightWagon();
-
-    wagon.Number = random.Next(1, 1000000);
-    wagon.Weight = Math.Round(random.NextDouble() * 5000 + 1000, 2);
-
-    if (wagon is EconomyPassengerWagon economy)
+    IsBusy = true;
+    LogClientAction($"Отправка обновления: PUT /wagon/{wagon.Id}; Тип={wagon.TypeName}; Номер={wagon.Number}");
+    try
     {
-      economy.Seats = random.Next(40, 60);
-      economy.TicketPrice = Math.Round(random.NextDouble() * 3000 + 500, 2);
+      var apiResult = await _apiClient.UpdateAsync(wagon, CancellationToken.None);
+      if (!apiResult.IsSuccess || apiResult.Data is null)
+      {
+        return apiResult.Error ?? "Не удалось обновить вагон";
+      }
+      return null;
     }
-    else if (wagon is LuxPassengerWagon lux)
+    finally
     {
-      lux.Seats = random.Next(20, 40);
-      lux.HasPrivateCompartments = random.Next(0, 2) == 0;
+      IsBusy = false;
     }
-    else if (wagon is RefrigeratedFreightWagon fridge)
-    {
-      fridge.Capacity = Math.Round(random.NextDouble() * 4000 + 2000, 2);
-      fridge.Temperature = Math.Round(random.NextDouble() * 40 - 20, 1);
-    }
-    else if (wagon is TankFreightWagon tank)
-    {
-      tank.Capacity = Math.Round(random.NextDouble() * 5000 + 3000, 2);
-      tank.LiquidType = Pick(random, "Нефть", "Бензин", "Дизель", "Мазут", "Вода", "Спирт");
-    }
+  }
 
-    return wagon;
+  private async Task<string?> DeleteWagonAction(Wagon wagon)
+  {
+    IsBusy = true;
+    LogClientAction($"Отправка удаления: DELETE /wagon/{wagon.Id}; Тип={wagon.TypeName}; Номер={wagon.Number}");
+    try
+    {
+      var apiResult = await _apiClient.DeleteAsync(wagon, CancellationToken.None);
+      if (!apiResult.IsSuccess)
+      {
+        return apiResult.Error ?? "Не удалось удалить вагон";
+      }
+      return null;
+    }
+    finally
+    {
+      IsBusy = false;
+    }
   }
 
   /// <summary>
-  /// Возвращает случайный элемент из набора.
+  /// Логирование действий клиента.
   /// </summary>
-  /// <param name="random">Генератор.</param>
-  /// <param name="values">Набор значений.</param>
-  /// <returns>Случайное значение.</returns>
-  private string Pick(Random random, params string[] values) => values[random.Next(values.Length)];
+  private static void LogClientAction(string parMessage)
+  {
+    UiLogger.LogUserAction("ACTION", parMessage);
+  }
 
   #endregion
 }

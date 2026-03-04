@@ -1,24 +1,37 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace TrainWagons;
 
 /// <summary>
 /// Общий класс вагона
 /// </summary>
-public partial class Wagon : ObservableObject, ICloneable
+public partial class Wagon : ObservableValidator, ICloneable
 {
   #region Поля класса
+
+  /// <summary>
+  /// Идентификатор вагона, назначается сервером.
+  /// </summary>
+  [ObservableProperty]
+  [Range(0, int.MaxValue)]
+  private int _id;
 
   /// <summary>
   /// Номер
   /// </summary>
   [ObservableProperty]
+  [Required]
+  [Range(1, 10000000)]
   private int _number;
 
   /// <summary>
   /// Вес
   /// </summary>
   [ObservableProperty]
+  [Required]
+  [Range(0.1, 100000)]
   private double _weight;
 
   #endregion
@@ -26,9 +39,17 @@ public partial class Wagon : ObservableObject, ICloneable
   #region Свойства класса
 
   /// <summary>
-  /// Строковое представление типа объекта
+  /// Имя фактического типа для сериализации/десериализации.
   /// </summary>
+  [Required]
+  [JsonPropertyName("typeName")]
   public virtual string TypeName => GetType().Name;
+
+  /// <summary>
+  /// Отображаемое название типа.
+  /// </summary>
+  [JsonIgnore]
+  public string WagonTypeName => TypeName;
 
   #endregion
 
@@ -39,6 +60,7 @@ public partial class Wagon : ObservableObject, ICloneable
   /// </summary>
   public Wagon()
   {
+    _id = 0;
     _number = 0;
     _weight = 0.0;
   }
@@ -55,6 +77,7 @@ public partial class Wagon : ObservableObject, ICloneable
     if (weight <= 0)
       throw new ArgumentException("Вес вагона должен быть положительным числом.");
 
+    _id = 0;
     _number = number;
     _weight = weight;
   }
@@ -66,6 +89,7 @@ public partial class Wagon : ObservableObject, ICloneable
   public Wagon(Wagon other)
   {
     ArgumentNullException.ThrowIfNull(other);
+    _id = other.Id;
     _number = other.Number;
     _weight = other.Weight;
   }
@@ -81,6 +105,7 @@ public partial class Wagon : ObservableObject, ICloneable
   public virtual void AssignFrom(Wagon other)
   {
     ArgumentNullException.ThrowIfNull(other);
+    Id = other.Id;
     Number = other.Number;
     Weight = other.Weight;
   }

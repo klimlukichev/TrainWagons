@@ -14,14 +14,17 @@
 
   <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Top" Spacing="8">
+      <StackPanel IsVisible="{Binding ShowId}">
+        <TextBlock Margin="0,0,0,1" Text="ID" />
+        <TextBox Text="{Binding Editable.Id}" IsReadOnly="True" IsEnabled="False"/>
+      </StackPanel>
+
       <StackPanel>
         <TextBlock Margin="0,0,0,1" Text="Номер" />
         <NumericUpDown
           Increment="1"
           IsEnabled="{Binding !IsReadOnly}"
           IsReadOnly="{Binding IsReadOnly}"
-          Maximum="10000"
-          Minimum="0"
           Text="{Binding Editable.Number, Mode=TwoWay}"
           Watermark="Номер" />
       </StackPanel>
@@ -29,11 +32,8 @@
       <StackPanel>
         <TextBlock Margin="0,0,0,1" Text="Вес" />
         <NumericUpDown
-          Increment="100"
           IsEnabled="{Binding !IsReadOnly}"
           IsReadOnly="{Binding IsReadOnly}"
-          Maximum="10000"
-          Minimum="0"
           Watermark="Вес"
           Value="{Binding Editable.Weight, Mode=TwoWay}" />
       </StackPanel>
@@ -41,11 +41,8 @@
       <StackPanel>
         <TextBlock Margin="0,0,0,1" Text="Грузоподъемность" />
         <NumericUpDown
-          Increment="100"
           IsEnabled="{Binding !IsReadOnly}"
           IsReadOnly="{Binding IsReadOnly}"
-          Maximum="10000"
-          Minimum="0"
           Watermark="Грузоподъемность"
           Value="{Binding Editable.Capacity, Mode=TwoWay}" />
       </StackPanel>
@@ -53,14 +50,13 @@
       <StackPanel>
         <TextBlock Margin="0,0,0,1" Text="Температура" />
         <NumericUpDown
-          Increment="1"
           IsEnabled="{Binding !IsReadOnly}"
           IsReadOnly="{Binding IsReadOnly}"
-          Maximum="30"
-          Minimum="-30"
           Watermark="Температура"
           Value="{Binding Editable.Temperature, Mode=TwoWay}" />
       </StackPanel>
+
+      <TextBlock Text="{Binding Error}" Foreground="Red" TextWrapping="Wrap" />
     </StackPanel>
 
     <StackPanel
@@ -73,12 +69,13 @@
         Width="100"
         HorizontalContentAlignment="Center"
         Command="{Binding ConfirmCommand}"
-        Content="Ок" />
+        Content="{Binding ActionButtonText}" />
       <Button
         Name="CancelButton"
         Width="100"
         HorizontalContentAlignment="Center"
-        Content="Отмена" />
+        Content="Отмена"
+        Command="{Binding CancelCommand}"/>
     </StackPanel>
   </DockPanel>
 </Window>

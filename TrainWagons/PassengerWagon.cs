@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.ComponentModel.DataAnnotations;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace TrainWagons;
 
@@ -14,6 +15,7 @@ public partial class PassengerWagon : Wagon
   /// Колчество мест
   /// </summary>
   [ObservableProperty]
+  [Range(1, 1000)]
   private int _seats;
 
   #endregion

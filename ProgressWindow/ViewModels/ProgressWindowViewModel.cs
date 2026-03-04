@@ -177,6 +177,9 @@ public class ProgressWindowViewModel : ReactiveObject
     }
   }
 
+  /// <summary>
+  /// Обрабатывает нажатие кнопки действия (отмена/закрытие).
+  /// </summary>
   private void HandleAction()
   {
     if (IsCompleted)

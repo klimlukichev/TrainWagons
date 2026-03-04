@@ -1,0 +1,47 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:UI.ViewModels"
+        mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="200"
+        x:Class="UI.Views.ErrorWindow"
+        x:DataType="vm:ErrorWindowViewModel"
+        Title="{Binding Title}"
+        Width="450" Height="250"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        SystemDecorations="Full">
+
+    <Design.DataContext>
+        <vm:ErrorWindowViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="*,Auto" Margin="20">
+        <!-- Иконка и текст ошибки -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="0,0,0,20">
+             <!-- Простая заглушка под иконку -->
+            <PathIcon Grid.Column="0" 
+                      Data="M12,2C17.52,2 22,6.48 22,12C22,17.52 17.52,22 12,22C6.48,22 2,17.52 2,12C2,6.48 6.48,2 12,2M13,17H11V15H13V17M13,13H11V7H13V13Z"
+                      Foreground="Red"
+                      Width="32" Height="32"
+                      VerticalAlignment="Top"
+                      Margin="0,0,15,0"/>
+            
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <TextBlock Text="{Binding Message}" 
+                           TextWrapping="Wrap" 
+                           VerticalAlignment="Center"
+                           FontSize="14"/>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Кнопка ОК -->
+        <Button Grid.Row="1" 
+                Content="OK" 
+                Command="{Binding CloseCommand}"
+                HorizontalAlignment="Right"
+                IsDefault="True"
+                Width="80"
+                HorizontalContentAlignment="Center"/>
+    </Grid>
+</Window>

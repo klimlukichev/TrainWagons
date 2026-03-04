@@ -32,5 +32,10 @@
     <ItemGroup>
       <ProjectReference Include="..\TrainWagons\TrainWagons.csproj" />
       <ProjectReference Include="..\ProgressWindow\ProgressWindow.csproj" />
+      <ProjectReference Include="..\OpenApiValidator\OpenApiValidator.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Include="..\TrainWagonsOpenApi.json" Link="TrainWagonsOpenApi.json" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 </Project>

@@ -5,7 +5,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.ReactiveUI;
-using ProgressWindow;
 using ReactiveUI;
 using TrainWagons;
 using UI.ViewModels;
@@ -31,13 +30,23 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
     this.WhenActivated(disposables =>
     {
       ViewModel!.ShowEditWagonDialog.RegisterHandler(DoShowDialogAsync).DisposeWith(disposables);
-      ViewModel!.RunWithProgressInteraction.RegisterHandler(HandleProgressAsync).DisposeWith(disposables);
+      ViewModel!.ShowErrorDialog.RegisterHandler(DoShowErrorDialogAsync).DisposeWith(disposables);
     });
   }
 
   #endregion
 
   #region Методы
+
+  /// <summary>
+  /// Асинхронно отображает окно ошибки.
+  /// </summary>
+  private async Task DoShowErrorDialogAsync(IInteractionContext<ErrorWindowViewModel, Unit> parInteraction)
+  {
+      var dialog = new ErrorWindow { DataContext = parInteraction.Input };
+      await dialog.ShowDialog(this);
+      parInteraction.SetOutput(Unit.Default);
+  }
 
   /// <summary>
   /// Асинхронно отображает окно редактирования вагона в зависимости от типа вагона.
@@ -63,17 +72,6 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
 
     var result = await dialog.ShowDialog<Wagon?>(this);
     interaction.SetOutput(result);
-  }
-
-  /// <summary>
-  /// Обработчик для запуска окна прогресса.
-  /// </summary>
-  /// <param name="interaction">Контекст взаимодействия.</param>
-  private async Task HandleProgressAsync(IInteractionContext<Func<IProgressWindow, CancellationToken, Task>, Unit> interaction)
-  {
-    var progressWindow = new ProgressWindow.ProgressWindow();
-    await progressWindow.RunAsync(this, interaction.Input);
-    interaction.SetOutput(Unit.Default);
   }
 
   #endregion
